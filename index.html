@@ -65,27 +65,10 @@
       100% { transform: translate(-50%, -50%) scale(1.5) rotate(0deg); opacity: 0; }
     }
     @keyframes supermanGlow {
-      0%, 100% { box-shadow: 0 0 20px #ff0000, 0 0 40px #0000ff; }
-      50% { box-shadow: 0 0 40px #ff0000, 0 0 80px #0000ff; }
+      0%, 100% { filter: drop-shadow(0 0 10px #ffd700); }
+      50% { filter: drop-shadow(0 0 25px #ffd700); }
     }
     #supermanEasterEgg {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(0);
-      z-index: 9999;
-      pointer-events: none;
-      font-size: 8rem;
-      width: 200px;
-      height: 200px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #0033a0 0%, #c8102e 100%);
-      color: #ffd700;
-      font-weight: bold;
-      text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
       animation: supermanEntrance 2s ease-out forwards, supermanGlow 0.5s ease-in-out infinite;
     }
 
@@ -459,7 +442,7 @@
         ctx.clearRect(0, 0, matrixCanvas.width, matrixCanvas.height);
       }
 
-      // Superman Easter Egg
+      // Superman Easter Egg com escudo SVG
       function triggerSupermanEasterEgg() {
         // Remove qualquer easter egg anterior do Superman
         const oldEgg = document.getElementById('supermanEasterEgg');
@@ -467,26 +450,35 @@
 
         const egg = document.createElement('div');
         egg.id = 'supermanEasterEgg';
-        egg.innerHTML = '🦸‍♂️';
+        // Escudo do Superman em SVG inline
+        egg.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">
+            <defs>
+              <linearGradient id="shieldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#0033a0;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#c8102e;stop-opacity:1" />
+              </linearGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                <feMerge>
+                  <feMergeNode in="coloredBlur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <!-- Escudo formato diamante -->
+            <polygon points="50,5 95,35 80,95 20,95 5,35" fill="url(#shieldGradient)" stroke="#ffd700" stroke-width="3" filter="url(#glow)"/>
+            <!-- "S" estilizado -->
+            <path d="M50 30 L60 30 L60 40 L55 40 L55 35 L50 35 L50 40 L55 50 L55 60 L50 60 L45 60 L45 55 L40 55 L40 50 L45 50 L45 55 L50 55 L50 50 L45 45 L45 40 L50 30 Z" fill="#ffd700" />
+          </svg>
+        `;
         egg.style.cssText = `
           position: fixed;
           top: 50%;
           left: 50%;
-          transform: translate(-50%, -50%);
+          transform: translate(-50%, -50%) scale(0);
           z-index: 9999;
           pointer-events: none;
-          font-size: 8rem;
-          width: 200px;
-          height: 200px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: 50%;
-          background: linear-gradient(135deg, #0033a0 0%, #c8102e 100%);
-          color: #ffd700;
-          font-weight: bold;
-          text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
-          animation: supermanEntrance 2s ease-out forwards, supermanGlow 0.5s ease-in-out infinite;
         `;
         document.body.appendChild(egg);
 
@@ -498,7 +490,7 @@
 
       // Detector de sequências
       let keyBuffer = [];
-      const maxBufferLength = 8; // maior que "superman" (8 letras) e "matrix" (6)
+      const maxBufferLength = 8;
 
       document.addEventListener('keydown', (e) => {
         keyBuffer.push(e.key.toLowerCase());
